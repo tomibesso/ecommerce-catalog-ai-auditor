@@ -61,3 +61,43 @@ class ValidatedCatalogItem(BaseModel):
         if isinstance(value, str):
             return int(float(value.strip()))
         return value
+
+
+class ExtractedAttribute(BaseModel):
+    name: str = Field(..., min_length=1, description="Nombre del atributo extraído (ej. part_type, position, compatibility, material)")
+    value: str = Field(..., min_length=1, description="Valor del atributo extraído del texto crudo")
+
+class CatalogAuditResult(BaseModel):
+    sku: str = Field(..., min_length=1, description="SKU normalizado del ítem auditado")
+    suggested_title: str = Field(..., min_length=1, description="Título limpio y estandarizado para e-commerce")
+    suggested_description: str = Field(
+        ...,
+        min_length=1,
+        description="Descripción breve y clara basada únicamente en datos reales del ítem",
+    )
+    extracted_attributes: list[ExtractedAttribute] = Field(
+        default_factory=list,
+        description="Lista de atributos clave extraídos del texto crudo sin inventar datos.",
+    )
+    issues_detected: list[str] = Field(
+        default_factory=list,
+        description="Observaciones o inconsistencias detectadas en el ítem",
+    )
+    requires_human_review: bool = Field(
+        default=False,
+        description="Indica si conviene revisión manual antes de publicar"
+    )
+    confidence_score: float = Field(
+        ...,
+        ge=0.0,
+        le=1.0,
+        description="Nivel de confianza de la auditoria entre 0.0 y 1.0",
+    )
+    suggested_category: str | None = Field(
+        default=None,
+        description="Categoría sugerida si la actual resulta incorrecta o imprecisa",
+    )
+    seo_keywords: list[str] = Field(
+        default_factory=list,
+        description="Palabras clave relevantes para SEO y búsqueda interna",
+    )
